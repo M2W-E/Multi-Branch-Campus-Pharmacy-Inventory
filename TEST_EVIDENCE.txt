@@ -1,3 +1,8 @@
+Member 2 - Actual test evidence
+Date: 29 November 2026
+Branch: member2-database-persistence
+Command: python3 -B -m unittest discover -s tests -v
+
 test_bad_price_all_writes (test_database_corrections.DatabaseCorrections.test_bad_price_all_writes) ... ok
 test_blank_identifiers (test_database_corrections.DatabaseCorrections.test_blank_identifiers) ... ok
 test_caller_rollback (test_database_corrections.DatabaseCorrections.test_caller_rollback) ... ok
@@ -17,14 +22,35 @@ test_status_guard (test_database_corrections.DatabaseCorrections.test_status_gua
 test_terminal_cannot_add_line (test_database_corrections.DatabaseCorrections.test_terminal_cannot_add_line) ... ok
 test_upgrade_old_table_protects_existing_data (test_database_corrections.DatabaseCorrections.test_upgrade_old_table_protects_existing_data) ... ok
 test_upgrade_rejects_invalid_existing_data_without_deleting (test_database_corrections.DatabaseCorrections.test_upgrade_rejects_invalid_existing_data_without_deleting) ... ok
+test_prescriber_persistence_and_lookup (test_member2_persistence.AuthorisedPrescriberTests.test_prescriber_persistence_and_lookup) ... ok
+test_register_and_retrieve_branch (test_member2_persistence.BranchRepositoryTests.test_register_and_retrieve_branch) ... ok
+test_retrieve_all_branches (test_member2_persistence.BranchRepositoryTests.test_retrieve_all_branches) ... ok
+test_foreign_keys_enabled_for_each_connection (test_member2_persistence.DatabaseInitializationTests.test_foreign_keys_enabled_for_each_connection) ... ok
+test_initialize_database_creates_required_tables (test_member2_persistence.DatabaseInitializationTests.test_initialize_database_creates_required_tables) ... ok
+test_initialize_database_is_idempotent_and_preserves_data (test_member2_persistence.DatabaseInitializationTests.test_initialize_database_is_idempotent_and_preserves_data) ... ok
+test_duplicate_medicine_code_rejected (test_member2_persistence.MedicineRepositoryTests.test_duplicate_medicine_code_rejected) ... ok
+test_invalid_reorder_level_rejected (test_member2_persistence.MedicineRepositoryTests.test_invalid_reorder_level_rejected) ... ok
+test_invalid_unit_price_rejected_at_database_boundary (test_member2_persistence.MedicineRepositoryTests.test_invalid_unit_price_rejected_at_database_boundary) ... ok
+test_retrieve_all_medicines (test_member2_persistence.MedicineRepositoryTests.test_retrieve_all_medicines) ... ok
+test_save_and_retrieve_medicine (test_member2_persistence.MedicineRepositoryTests.test_save_and_retrieve_medicine) ... ok
+test_update_and_delete_medicine (test_member2_persistence.MedicineRepositoryTests.test_update_and_delete_medicine) ... ok
+test_branch_isolation_after_reopen (test_member2_persistence.PersistenceAndIsolationTests.test_branch_isolation_after_reopen) ... ok
+test_persistence_after_close_and_reopen (test_member2_persistence.PersistenceAndIsolationTests.test_persistence_after_close_and_reopen) ... ok
+test_invalid_prescription_line_quantity_rejected (test_member2_persistence.PrescriptionRepositoryTests.test_invalid_prescription_line_quantity_rejected) ... ok
+test_invalid_prescription_status_rejected (test_member2_persistence.PrescriptionRepositoryTests.test_invalid_prescription_status_rejected) ... ok
+test_prescription_header_and_lines_persistence (test_member2_persistence.PrescriptionRepositoryTests.test_prescription_header_and_lines_persistence) ... ok
+test_save_prescription_is_atomic_when_it_owns_connection (test_member2_persistence.PrescriptionRepositoryTests.test_save_prescription_is_atomic_when_it_owns_connection) ... ok
+test_seed_includes_required_demo_codes (test_member2_persistence.SeedTests.test_seed_includes_required_demo_codes) ... ok
+test_seed_is_idempotent_and_does_not_multiply_stock (test_member2_persistence.SeedTests.test_seed_is_idempotent_and_does_not_multiply_stock) ... ok
+test_branch_specific_stock_records (test_member2_persistence.StockRepositoryTests.test_branch_specific_stock_records) ... ok
+test_duplicate_medicine_branch_stock_rejected (test_member2_persistence.StockRepositoryTests.test_duplicate_medicine_branch_stock_rejected) ... ok
+test_get_stock_for_branch (test_member2_persistence.StockRepositoryTests.test_get_stock_for_branch) ... ok
+test_invalid_foreign_key_rejected (test_member2_persistence.StockRepositoryTests.test_invalid_foreign_key_rejected) ... ok
+test_negative_stock_rejected (test_member2_persistence.StockRepositoryTests.test_negative_stock_rejected) ... ok
 test_bad_prices (test_price_storage.PriceStorageTests.test_bad_prices) ... ok
 test_prices (test_price_storage.PriceStorageTests.test_prices) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.148s
+Ran 46 tests in 0.142s
 
 OK
-Database initialized: /tmp/member2_verify_20261129.sqlite3
-Fictional seed data loaded. Demo prescriber: PRESC-DEMO-OK
-Database initialized: /tmp/member2_verify_20261129.sqlite3
-Seed skipped: database already contains records. No data overwritten.
