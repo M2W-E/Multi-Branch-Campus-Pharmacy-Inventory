@@ -1,0 +1,30 @@
+test_bad_price_all_writes (test_database_corrections.DatabaseCorrections.test_bad_price_all_writes) ... ok
+test_blank_identifiers (test_database_corrections.DatabaseCorrections.test_blank_identifiers) ... ok
+test_caller_rollback (test_database_corrections.DatabaseCorrections.test_caller_rollback) ... ok
+test_cancel_guard (test_database_corrections.DatabaseCorrections.test_cancel_guard) ... ok
+test_decimal_add (test_database_corrections.DatabaseCorrections.test_decimal_add) ... ok
+test_decimal_save (test_database_corrections.DatabaseCorrections.test_decimal_save) ... ok
+test_decimal_update (test_database_corrections.DatabaseCorrections.test_decimal_update) ... ok
+test_direct_infinite_price (test_database_corrections.DatabaseCorrections.test_direct_infinite_price) ... ok
+test_direct_status_guard (test_database_corrections.DatabaseCorrections.test_direct_status_guard) ... ok
+test_duplicate_prescription_cannot_replace_lines (test_database_corrections.DatabaseCorrections.test_duplicate_prescription_cannot_replace_lines) ... ok
+test_header_cannot_replace_existing (test_database_corrections.DatabaseCorrections.test_header_cannot_replace_existing) ... ok
+test_invalid_line_rolls_back_header (test_database_corrections.DatabaseCorrections.test_invalid_line_rolls_back_header) ... ok
+test_reinitialize_preserves_data (test_database_corrections.DatabaseCorrections.test_reinitialize_preserves_data) ... ok
+test_seed_does_not_reset_stock_or_status (test_database_corrections.DatabaseCorrections.test_seed_does_not_reset_stock_or_status) ... ok
+test_seed_skips_nonempty_database (test_database_corrections.DatabaseCorrections.test_seed_skips_nonempty_database) ... ok
+test_status_guard (test_database_corrections.DatabaseCorrections.test_status_guard) ... ok
+test_terminal_cannot_add_line (test_database_corrections.DatabaseCorrections.test_terminal_cannot_add_line) ... ok
+test_upgrade_old_table_protects_existing_data (test_database_corrections.DatabaseCorrections.test_upgrade_old_table_protects_existing_data) ... ok
+test_upgrade_rejects_invalid_existing_data_without_deleting (test_database_corrections.DatabaseCorrections.test_upgrade_rejects_invalid_existing_data_without_deleting) ... ok
+test_bad_prices (test_price_storage.PriceStorageTests.test_bad_prices) ... ok
+test_prices (test_price_storage.PriceStorageTests.test_prices) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.148s
+
+OK
+Database initialized: /tmp/member2_verify_20261129.sqlite3
+Fictional seed data loaded. Demo prescriber: PRESC-DEMO-OK
+Database initialized: /tmp/member2_verify_20261129.sqlite3
+Seed skipped: database already contains records. No data overwritten.
