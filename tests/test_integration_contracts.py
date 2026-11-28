@@ -282,8 +282,17 @@ class GuiContractTests(unittest.TestCase):
             ["git", "ls-tree", "-r", "--name-only", GUI_COMMIT],
             cwd=ROOT, text=True,
         ).splitlines()
+        
         self.assertNotIn("pharmacy.py", tree)
-        self.assertFalse((ROOT / "pharmacy.py").exists())
+    def test_current_pharmacy_facade_imports(self):
+        from pharmacy import Pharmacy
+        from gui.common import Pharmacy as GuiPharmacy
+
+        self.assertIs(Pharmacy, GuiPharmacy)
+        self.assertTrue(callable(Pharmacy.add_medicine))
+        self.assertTrue(callable(Pharmacy.receive_stock))
+        self.assertTrue(callable(Pharmacy.create_prescription))
+        self.assertTrue(callable(Pharmacy.low_stock))
 
     def test_known_gap_gui_constructs_abstract_ordinary_medicine(self):
         save = gui_method("gui/medicine_view.py", "MedicineView", "save")
