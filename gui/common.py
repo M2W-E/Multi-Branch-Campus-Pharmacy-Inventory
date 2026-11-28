@@ -10,9 +10,9 @@ import sqlite3
 from tkinter import ttk, messagebox
 
 # --- backend imports (edit here when the backend is split into modules) ---
-from pharmacy import (Pharmacy, Medicine, ControlledMedicine, Branch,
-                      Prescription, PrescriptionLine)
-
+from pharmacy import Pharmacy
+from medicine import OrdinaryMedicine, ControlledMedicine
+from prescription import Prescription, PrescriptionLine
 
 def add_field(parent, label, row, width=25):
     """Put a label and an entry box on one row; return the entry."""

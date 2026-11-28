@@ -1,84 +1,252 @@
-"""gui/prescription_view.py: the 'Prescriptions' screen (create, dispense, cancel)."""
+
+"""Prescription management screen."""
+
 import tkinter as tk
 from tkinter import ttk, messagebox
+from uuid import uuid4
 
-from gui.common import (Prescription, PrescriptionLine, add_field, run_action,
-                        make_table, fill_table)
+from gui.common import (
+    Prescription,
+    PrescriptionLine,
+    add_field,
+    run_action,
+    make_table
+)
 
 
 class PrescriptionView(ttk.Frame):
+
     def __init__(self, parent, pharmacy, on_change):
         super().__init__(parent)
+
         self.pharmacy = pharmacy
         self.on_change = on_change
-        self.lines = []             # lines of the prescription being built (not saved yet)
+        self.lines = []
+        self.row_ids = {}
 
-        self.patient = add_field(self, "Patient ID (fictional)", 0)
-        ttk.Label(self, text="Branch").grid(row=1, column=0, sticky="w", padx=5)
-        self.branch_box = ttk.Combobox(self, state="readonly", width=22)
+        self.patient = add_field(
+            self, "Fictional patient ID", 0
+        )
+
+        ttk.Label(
+            self, text="Select branch"
+        ).grid(row=1, column=0, sticky="w", padx=5)
+
+        self.branch_box = ttk.Combobox(
+            self, state="readonly", width=25
+        )
+
         self.branch_box.grid(row=1, column=1)
-        self.prescriber = add_field(self, "Prescriber code", 2)
-        self.code = add_field(self, "Medicine code", 3)
+
+        self.prescriber = add_field(
+            self, "Prescriber code", 2
+        )
+
+        ttk.Label(
+            self, text="Select medicine"
+        ).grid(row=3, column=0, sticky="w", padx=5)
+
+        self.code = ttk.Combobox(
+            self, state="readonly", width=25
+        )
+
+        self.code.grid(row=3, column=1)
+
         self.qty = add_field(self, "Quantity", 4)
-        ttk.Button(self, text="Add line", command=self.add_line).grid(row=3, column=2)
-        ttk.Button(self, text="Save prescription", command=self.save).grid(row=4, column=2)
-        ttk.Button(self, text="Clear lines", command=self.clear_lines).grid(row=5, column=2)
 
-        self.lines_box = tk.Listbox(self, height=3, width=30)
-        self.lines_box.grid(row=5, column=1, pady=4)
+        ttk.Button(
+            self,
+            text="Add line",
+            command=self.add_line
+        ).grid(row=3, column=2, padx=5)
 
-        self.table = make_table(self, ("id", "patient", "branch", "prescriber", "status"),
-                                ["ID", "Patient", "Branch", "Prescriber", "Status"], height=7)
-        self.table.grid(row=6, column=0, columnspan=3, padx=5, pady=5)
+        ttk.Button(
+            self,
+            text="Save prescription",
+            command=self.save
+        ).grid(row=4, column=2, padx=5)
 
-        ttk.Button(self, text="Dispense selected", command=self.dispense).grid(row=7, column=0)
-        ttk.Button(self, text="Cancel selected", command=self.cancel).grid(row=7, column=1)
+        self.lines_box = tk.Listbox(
+            self, height=4, width=35
+        )
 
-    # building a prescription
+        self.lines_box.grid(
+            row=5, column=1, pady=5
+        )
+
+        ttk.Button(
+            self,
+            text="Remove selected line",
+            command=self.remove_line
+        ).grid(row=5, column=2)
+
+        ttk.Button(
+            self,
+            text="Clear lines",
+            command=self.clear_lines
+        ).grid(row=6, column=1)
+
+        self.table = make_table(
+            self,
+            ("id", "patient", "branch", "prescriber", "status"),
+            ["ID", "Patient", "Branch", "Prescriber", "Status"],
+            height=8,
+            width=130
+        )
+
+        self.table.grid(
+            row=7,
+            column=0,
+            columnspan=3,
+            padx=5,
+            pady=10
+        )
+
+        self.dispense_button = ttk.Button(
+            self,
+            text="Dispense selected",
+            command=self.dispense,
+            state="disabled"
+        )
+
+        self.dispense_button.grid(row=8, column=0)
+
+        self.cancel_button = ttk.Button(
+            self,
+            text="Cancel selected",
+            command=self.cancel,
+            state="disabled"
+        )
+
+        self.cancel_button.grid(row=8, column=1)
+
+        ttk.Label(
+            self,
+            text="Dispensing integration pending."
+        ).grid(row=9, column=0, columnspan=3, pady=5)
 
     def add_line(self):
+
         def action():
-            line = PrescriptionLine(self.code.get(), self.qty.get())   # validates
+
+            if not self.code.get():
+                raise ValueError("Select a medicine.")
+
+            line = PrescriptionLine(
+                medicine_code=self.code.get(),
+                quantity=int(self.qty.get())
+            )
+
             self.lines.append(line)
-            self.lines_box.insert("end", f"{line.medicine_code} x {line.quantity}")
+
+            self.lines_box.insert(
+                "end",
+                f"{line.medicine_code} x {line.quantity}"
+            )
+
+            self.qty.delete(0, "end")
+
         run_action(action)
 
+    def remove_line(self):
+
+        selected = self.lines_box.curselection()
+
+        if not selected:
+            return
+
+        index = selected[0]
+
+        del self.lines[index]
+        self.lines_box.delete(index)
+
     def clear_lines(self):
-        self.lines = []
+
+        self.lines.clear()
         self.lines_box.delete(0, "end")
 
     def save(self):
+
         def action():
-            rx = Prescription(self.patient.get(), self.branch_box.get(),
-                              self.prescriber.get(), self.lines)
-            self.pharmacy.create_prescription(rx)
+
+            prescription = Prescription(
+                prescription_id=f"RX-{uuid4().hex}",
+                patient_id=self.patient.get(),
+                branch_id=self.branch_box.get(),
+                lines=self.lines,
+                prescriber_code=self.prescriber.get() or None
+            )
+
+            self.pharmacy.create_prescription(prescription)
+
         if run_action(action):
-            self.clear_lines()          # start a fresh prescription
+
+            self.clear_lines()
+
+            self.patient.delete(0, "end")
+            self.prescriber.delete(0, "end")
+            self.qty.delete(0, "end")
+
             self.on_change()
 
-    # acting on a prescription chosen in the table
+            messagebox.showinfo(
+                "Success",
+                "Prescription created successfully."
+            )
 
     def selected_id(self):
-        chosen = self.table.selection()
-        if not chosen:
-            messagebox.showwarning("Select one", "Click a prescription in the table first.")
+
+        selected = self.table.selection()
+
+        if not selected:
+
+            messagebox.showwarning(
+                "Selection required",
+                "Select a prescription first."
+            )
+
             return None
-        return int(self.table.item(chosen[0])["values"][0])
+
+        return self.row_ids[selected[0]]
 
     def dispense(self):
-        rx_id = self.selected_id()
-        if rx_id is not None:
-            if run_action(lambda: self.pharmacy.dispense(rx_id)):
-                messagebox.showinfo("Done", f"Prescription {rx_id} dispensed.")
-            self.on_change()    # refresh even on failure (shows it is still pending)
+        messagebox.showinfo(
+            "Unavailable",
+            "Dispensing service is not yet integrated."
+        )
 
     def cancel(self):
-        rx_id = self.selected_id()
-        if rx_id is not None:
-            if run_action(lambda: self.pharmacy.cancel_prescription(rx_id)):
-                messagebox.showinfo("Done", f"Prescription {rx_id} cancelled.")
-            self.on_change()
+        messagebox.showinfo(
+            "Unavailable",
+            "Cancellation service is not yet integrated."
+        )
 
     def refresh(self):
-        self.branch_box["values"] = self.pharmacy.list_branches()
-        fill_table(self.table, self.pharmacy.list_prescriptions())
+
+        branches = self.pharmacy.list_branches()
+
+        self.branch_box["values"] = branches
+
+        if self.branch_box.get() not in branches:
+            self.branch_box.set("")
+
+        medicines = [
+            medicine.medicine_code
+            for medicine in self.pharmacy.list_medicines()
+        ]
+
+        self.code["values"] = medicines
+
+        if self.code.get() not in medicines:
+            self.code.set("")
+
+        self.table.delete(*self.table.get_children())
+        self.row_ids.clear()
+
+        for record in self.pharmacy.list_prescriptions():
+
+            row_id = self.table.insert(
+                "", "end", values=record
+            )
+
+            self.row_ids[row_id] = record[0]
