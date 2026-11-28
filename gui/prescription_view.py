@@ -105,8 +105,7 @@ class PrescriptionView(ttk.Frame):
         self.dispense_button = ttk.Button(
             self,
             text="Dispense selected",
-            command=self.dispense,
-            state="disabled"
+            command=self.dispense
         )
 
         self.dispense_button.grid(row=8, column=0)
@@ -114,15 +113,14 @@ class PrescriptionView(ttk.Frame):
         self.cancel_button = ttk.Button(
             self,
             text="Cancel selected",
-            command=self.cancel,
-            state="disabled"
+            command=self.cancel
         )
 
         self.cancel_button.grid(row=8, column=1)
 
         ttk.Label(
             self,
-            text="Dispensing integration pending."
+            text="Select a pending prescription to dispense or cancel."
         ).grid(row=9, column=0, columnspan=3, pady=5)
 
     def add_line(self):
@@ -179,15 +177,15 @@ class PrescriptionView(ttk.Frame):
 
             self.pharmacy.create_prescription(prescription)
 
-        if run_action(action):
+        success = run_action(action)
+        self.on_change()
+        if success:
 
             self.clear_lines()
 
             self.patient.delete(0, "end")
             self.prescriber.delete(0, "end")
             self.qty.delete(0, "end")
-
-            self.on_change()
 
             messagebox.showinfo(
                 "Success",
@@ -209,17 +207,22 @@ class PrescriptionView(ttk.Frame):
 
         return self.row_ids[selected[0]]
 
+    def _process_selected(self, operation):
+        prescription_id = self.selected_id()
+        if prescription_id is None:
+            return
+        try:
+            success = run_action(lambda: operation(prescription_id))
+        finally:
+            self.on_change()
+        if success:
+            messagebox.showinfo("Success", "Prescription updated successfully.")
+
     def dispense(self):
-        messagebox.showinfo(
-            "Unavailable",
-            "Dispensing service is not yet integrated."
-        )
+        self._process_selected(self.pharmacy.dispense_prescription)
 
     def cancel(self):
-        messagebox.showinfo(
-            "Unavailable",
-            "Cancellation service is not yet integrated."
-        )
+        self._process_selected(self.pharmacy.cancel_prescription)
 
     def refresh(self):
 

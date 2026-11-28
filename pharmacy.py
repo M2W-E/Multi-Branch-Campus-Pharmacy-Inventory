@@ -6,6 +6,7 @@ from init_db import initialize_database
 from medicine import OrdinaryMedicine, ControlledMedicine
 from repositories import MedicineRepository, BranchRepository
 from inventory import InventoryService
+from dispensing import DispensingService
 
 
 class Pharmacy:
@@ -18,6 +19,7 @@ class Pharmacy:
         self.medicines = MedicineRepository(database_path)
         self.branches = BranchRepository(database_path)
         self.inventory = InventoryService(database_path)
+        self.dispensing = DispensingService(database_path)
 
     # Medicine operations
 
@@ -90,25 +92,16 @@ class Pharmacy:
     # Prescription operations
 
     def create_prescription(self, prescription):
-        from repositories import PrescriptionRepository
-        from prescription import PrescriptionStatus
+        return self.dispensing.create_prescription(prescription)
 
-        if prescription.status != PrescriptionStatus.PENDING:
-            raise ValueError("New prescriptions must be pending.")
+    def get_prescription(self, prescription_id):
+        return self.dispensing.get_prescription(prescription_id)
 
-        repository = PrescriptionRepository(self.database_path)
+    def dispense_prescription(self, prescription_id):
+        return self.dispensing.dispense_prescription(prescription_id)
 
-        repository.save_prescription(
-            prescription_id=prescription.prescription_id,
-            patient_id=prescription.patient_id,
-            branch_id=prescription.branch_id,
-            prescriber_code=prescription.prescriber_code,
-            status=prescription.status.value,
-            lines=[
-                (line.medicine_code, line.quantity)
-                for line in prescription.lines
-            ]
-        )
+    def cancel_prescription(self, prescription_id):
+        return self.dispensing.cancel_prescription(prescription_id)
 
     def list_prescriptions(self):
         from database import connect
