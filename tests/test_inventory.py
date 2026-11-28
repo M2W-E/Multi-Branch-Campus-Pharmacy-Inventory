@@ -43,6 +43,8 @@ class InventoryTests(DatabaseCase):
                 stock.receive_stock("B1", "M1", amount)
         with self.assertRaises(ValueError):
             stock.receive_stock("MISSING", "M1", 2)
+        with self.assertRaises(ValueError):
+            stock.receive_stock("B1", "MISSING_MED", 2)
 
     def test_deduction_and_rollback(self):
         stock = InventoryService(self.path)
@@ -57,3 +59,61 @@ class InventoryTests(DatabaseCase):
         finally:
             conn.close()
         self.assertEqual(stock.get_quantity("B1", "M1"), 5)
+
+    def test_deduction_commit_and_persistence(self):
+        stock = InventoryService(self.path)
+        stock.receive_stock("B1", "M1", 10)
+        conn = connect(self.path)
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            stock.deduct_stock("B1", "M1", 4, conn=conn)
+            conn.commit()
+        finally:
+            conn.close()
+
+        # Re-instantiate service to verify SQLite persistence across restarts
+        reloaded_stock = InventoryService(self.path)
+        self.assertEqual(reloaded_stock.get_quantity("B1", "M1"), 6)
+
+    def test_deduction_requires_active_transaction_and_valid_quantity(self):
+        stock = InventoryService(self.path)
+        stock.receive_stock("B1", "M1", 10)
+
+        # Must fail when conn is None
+        with self.assertRaises(ValueError):
+            stock.deduct_stock("B1", "M1", 2, conn=None)
+
+        # Must fail when conn is open but not inside a transaction
+        conn = connect(self.path)
+        try:
+            with self.assertRaises(ValueError):
+                stock.deduct_stock("B1", "M1", 2, conn=conn)
+
+            conn.execute("BEGIN IMMEDIATE")
+            for bad_amount in (0, -2, True, 1.5):
+                with self.assertRaises(ValueError):
+                    stock.deduct_stock("B1", "M1", bad_amount, conn=conn)
+            conn.rollback()
+        finally:
+            conn.close()
+
+        self.assertEqual(stock.get_quantity("B1", "M1"), 10)
+
+    def test_list_stock_and_invalid_queries(self):
+        stock = InventoryService(self.path)
+        stock.receive_stock("B1", "M1", 8)
+        stock.receive_stock("B2", "M2", 3)
+
+        b1_records = stock.list_stock("B1")
+        self.assertEqual(len(b1_records), 1)
+        self.assertEqual(b1_records[0]["quantity"], 8)
+
+        all_records = stock.list_stock()
+        self.assertEqual(len(all_records), 2)
+
+        with self.assertRaises(ValueError):
+            stock.list_stock("MISSING")
+        with self.assertRaises(ValueError):
+            stock.get_quantity("MISSING", "M1")
+        with self.assertRaises(ValueError):
+            stock.get_quantity("B1", "MISSING_MED")
