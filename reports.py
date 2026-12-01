@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import csv
 
 @dataclass(frozen=True)
@@ -27,7 +27,22 @@ class ReportService:
     def out_of_stock(self, branch=None):
         return [r for r in self.inventory(branch) if r.quantity == 0]
     def valuation(self, branch=None):
-        return sum((r.quantity*r.unit_price for r in self.inventory(branch)),Decimal('0'))
+        records = self.inventory(branch)
+        if not records:
+            return Decimal('0')
+
+        # Allow every product to fit, including fractional places and carries.
+        lowest_place = min(0, min(record.unit_price.as_tuple().exponent for record in records))
+        highest_place = max(
+            record.unit_price.adjusted() + Decimal(record.quantity).adjusted() + 1
+            for record in records
+        )
+        carry_digits = len(str(len(records)))
+        required_precision = highest_place - lowest_place + 1 + carry_digits
+
+        with localcontext() as context:
+            context.prec = max(context.prec, required_precision)
+            return sum((record.quantity * record.unit_price for record in records), Decimal('0'))
     def branch_summary(self):
         return {b: {'units':sum(r.quantity for r in self.inventory(b)), 'low_stock':len(self.low_stock(b)), 'out_of_stock':len(self.out_of_stock(b)), 'value':self.valuation(b)} for b in sorted({r.branch for r in self.records})}
     def export_csv(self,path,branch=None):

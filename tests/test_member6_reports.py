@@ -1,4 +1,5 @@
 import unittest, tempfile, csv
+from decimal import Decimal, Inexact, localcontext
 from pathlib import Path
 from reports import StockRecord, ReportService
 from demo_reports import records
@@ -11,6 +12,22 @@ class ReportTests(unittest.TestCase):
     def test_empty_stock(self): self.assertEqual(self.s.out_of_stock()[0].medicine,'ORS')
     def test_value(self): self.assertEqual(self.s.valuation(),17500)
     def test_branch_value(self): self.assertEqual(self.s.valuation('Jinja'),2500)
+    def test_valuation_preserves_all_digits_and_caller_context(self):
+        service = ReportService([
+            StockRecord('Main', 'Bulk', 2**63 - 1, 0, '9999999999'),
+            StockRecord('Satellite', 'Fractional', 1, 0, '0.01'),
+        ])
+        with localcontext() as caller_context:
+            caller_context.prec = 28
+            caller_context.clear_flags()
+
+            branch_value = service.valuation('Main')
+            self.assertIsInstance(branch_value, Decimal)
+            self.assertEqual(branch_value, Decimal('92233720359324386033145224193'))
+            self.assertEqual(service.valuation(), Decimal('92233720359324386033145224193.01'))
+            self.assertEqual(caller_context.prec, 28)
+            self.assertFalse(caller_context.flags[Inexact])
+
     def test_summary(self): self.assertEqual(self.s.branch_summary()['Jinja']['units'],5)
     def test_empty(self): self.assertEqual(ReportService([]).valuation(),0)
     def test_unknown(self): self.assertEqual(self.s.inventory('Unknown'),[])
