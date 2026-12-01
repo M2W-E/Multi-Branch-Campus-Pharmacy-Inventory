@@ -7,6 +7,8 @@ from decimal import Decimal
 from pathlib import Path
 from database import connect
 from init_db import initialize_database, seed_database
+from medicine import OrdinaryMedicine
+from pharmacy import Pharmacy
 from repositories import (MedicineRepository, BranchRepository, StockRepository,
                           PrescriptionRepository, AuthorisedPrescriberRepository)
 
@@ -54,6 +56,26 @@ class DatabaseCorrections(unittest.TestCase):
             with self.assertRaises(TypeError):
                 method('M1','Demo',True,5,'ordinary')
         self.assertEqual(self.med.get_medicine_by_code('M1')['unit_price'],12.5)
+
+    def test_reorder_level_sqlite_integer_limit(self):
+        maximum = 2**63 - 1
+        pharmacy = Pharmacy(self.path)
+        pharmacy.add_medicine(OrdinaryMedicine('M1', 'At limit', 1, maximum))
+        original = self.med.get_all_medicines()
+        self.assertEqual(original[0]['reorder_level'], maximum)
+
+        oversized = OrdinaryMedicine('M2', 'Over limit', 1, maximum + 1)
+        self.assertEqual(oversized.reorder_level, maximum + 1)
+        message = 'Reorder level.*9223372036854775807'
+        with self.assertRaisesRegex(ValueError, message):
+            pharmacy.add_medicine(oversized)
+        self.assertEqual(self.med.get_all_medicines(), original)
+
+        for write in (self.med.save_medicine, self.med.update_medicine):
+            with self.subTest(method=write.__name__):
+                with self.assertRaisesRegex(ValueError, message):
+                    write('M1', 'Changed', 2, maximum + 1, 'ordinary')
+                self.assertEqual(self.med.get_all_medicines(), original)
 
     def test_blank_identifiers(self):
         for bad in (None,'','   ','\t\n'):

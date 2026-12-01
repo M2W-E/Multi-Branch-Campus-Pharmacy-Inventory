@@ -7,6 +7,9 @@ from database import DATABASE_PATH, connect
 from price_storage import sqlite_price
 
 
+_SQLITE_MAX_INTEGER = 2**63 - 1
+
+
 @contextmanager
 def _managed_connection(database_path=DATABASE_PATH, conn=None):
     owned = conn is None
@@ -36,6 +39,12 @@ def _price(value):
         raise sqlite3.IntegrityError(str(error)) from error
 
 
+def _sqlite_reorder_level(value):
+    if isinstance(value, int) and value > _SQLITE_MAX_INTEGER:
+        raise ValueError(f"Reorder level cannot exceed {_SQLITE_MAX_INTEGER} for SQLite storage.")
+    return value
+
+
 class _Repository:
     def __init__(self, database_path=DATABASE_PATH):
         self.database_path = database_path
@@ -60,7 +69,8 @@ class MedicineRepository(_Repository):
         self._execute('''INSERT INTO Medicines
             (medicine_code,name,unit_price,reorder_level,medicine_type)
             VALUES (?,?,?,?,?)''',
-            (medicine_code,name,_price(unit_price),reorder_level,medicine_type), conn)
+            (medicine_code, name, _price(unit_price),
+             _sqlite_reorder_level(reorder_level), medicine_type), conn)
 
     def save_medicine(self, medicine_code, name, unit_price: Decimal | int | float | str,
                       reorder_level, medicine_type, conn=None):
@@ -69,7 +79,8 @@ class MedicineRepository(_Repository):
             VALUES (?,?,?,?,?) ON CONFLICT(medicine_code) DO UPDATE SET
             name=excluded.name, unit_price=excluded.unit_price,
             reorder_level=excluded.reorder_level, medicine_type=excluded.medicine_type''',
-            (medicine_code,name,_price(unit_price),reorder_level,medicine_type), conn)
+            (medicine_code, name, _price(unit_price),
+             _sqlite_reorder_level(reorder_level), medicine_type), conn)
 
     def get_medicine_by_code(self, medicine_code, conn=None):
         return self._one('SELECT * FROM Medicines WHERE medicine_code=?', (medicine_code,), conn)
@@ -80,7 +91,9 @@ class MedicineRepository(_Repository):
     def update_medicine(self, medicine_code, name, unit_price: Decimal | int | float | str,
                         reorder_level, medicine_type, conn=None):
         count, _ = self._execute('''UPDATE Medicines SET name=?,unit_price=?,reorder_level=?,medicine_type=?
-            WHERE medicine_code=?''', (name,_price(unit_price),reorder_level,medicine_type,medicine_code), conn)
+            WHERE medicine_code=?''',
+            (name, _price(unit_price), _sqlite_reorder_level(reorder_level),
+             medicine_type, medicine_code), conn)
         return count > 0
 
     def delete_medicine(self, medicine_code, conn=None):
