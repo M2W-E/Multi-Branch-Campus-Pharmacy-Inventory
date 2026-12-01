@@ -1,63 +1,3 @@
-Milestone 3 automated verification
-Branch final-system-testing, HEAD 2fd1907, with working-tree changes
-Python 3.13.15, SQLite 3.50.4
-
-Earlier observed runs (unittest durations)
-Clean-checkout baseline: 192 tests in 6.828s, OK, exit 0.
-Documentation follow-up: 192 tests in 5.754s, OK, exit 0.
-After student integration tests, before valuation fix: 200 tests in 12.615s, OK, exit 0.
-Valuation regression alone before fix: 1 test in 0.005s, 1 failure, exit 1.
-The regression reproduced the rounded value 9.223372035932438603314522419E+28.
-
-Reporting tests after valuation fix
-Started 2026-12-01T17:48:28+03:00
-Command python -B -m unittest discover -s tests -p test_member6_reports.py -v
-Exit code 0
-
-test_branch (test_member6_reports.ReportTests.test_branch) ... ok
-test_branch_value (test_member6_reports.ReportTests.test_branch_value) ... ok
-test_csv (test_member6_reports.ReportTests.test_csv) ... ok
-test_empty (test_member6_reports.ReportTests.test_empty) ... ok
-test_empty_stock (test_member6_reports.ReportTests.test_empty_stock) ... ok
-test_invalid (test_member6_reports.ReportTests.test_invalid) ... ok
-test_inventory (test_member6_reports.ReportTests.test_inventory) ... ok
-test_low (test_member6_reports.ReportTests.test_low) ... ok
-test_price (test_member6_reports.ReportTests.test_price) ... ok
-test_summary (test_member6_reports.ReportTests.test_summary) ... ok
-test_threshold (test_member6_reports.ReportTests.test_threshold) ... ok
-test_unknown (test_member6_reports.ReportTests.test_unknown) ... ok
-test_valuation_preserves_all_digits_and_caller_context (test_member6_reports.ReportTests.test_valuation_preserves_all_digits_and_caller_context) ... ok
-test_value (test_member6_reports.ReportTests.test_value) ... ok
-
-----------------------------------------------------------------------
-Ran 14 tests in 0.010s
-
-OK
-
-Student-authored integration tests
-Started 2026-12-01T17:48:29+03:00
-Command python -B -m unittest discover -s tests -p test_system_integration.py -v
-Exit code 0
-
-test_branch_reporting_isolation (test_system_integration.SystemIntegrationTests.test_branch_reporting_isolation) ... ok
-test_complete_pharmacy_workflow (test_system_integration.SystemIntegrationTests.test_complete_pharmacy_workflow) ... ok
-test_exact_reorder_threshold (test_system_integration.SystemIntegrationTests.test_exact_reorder_threshold) ... ok
-test_failed_dispense_preserves_report (test_system_integration.SystemIntegrationTests.test_failed_dispense_preserves_report) ... ok
-test_low_stock_updates_after_dispensing (test_system_integration.SystemIntegrationTests.test_low_stock_updates_after_dispensing) ... ok
-test_report_after_replenishment (test_system_integration.SystemIntegrationTests.test_report_after_replenishment) ... ok
-test_restart_preserves_report (test_system_integration.SystemIntegrationTests.test_restart_preserves_report) ... ok
-test_zero_quantity_report (test_system_integration.SystemIntegrationTests.test_zero_quantity_report) ... ok
-
-----------------------------------------------------------------------
-Ran 8 tests in 0.526s
-
-OK
-
-Complete regression suite
-Started 2026-12-01T17:48:29+03:00
-Command python -B -m unittest discover -s tests -v
-Exit code 0
-
 test_bad_price_all_writes (test_database_corrections.DatabaseCorrections.test_bad_price_all_writes) ... ok
 test_blank_identifiers (test_database_corrections.DatabaseCorrections.test_blank_identifiers) ... ok
 test_caller_rollback (test_database_corrections.DatabaseCorrections.test_caller_rollback) ... ok
@@ -71,6 +11,7 @@ test_duplicate_prescription_cannot_replace_lines (test_database_corrections.Data
 test_header_cannot_replace_existing (test_database_corrections.DatabaseCorrections.test_header_cannot_replace_existing) ... ok
 test_invalid_line_rolls_back_header (test_database_corrections.DatabaseCorrections.test_invalid_line_rolls_back_header) ... ok
 test_reinitialize_preserves_data (test_database_corrections.DatabaseCorrections.test_reinitialize_preserves_data) ... ok
+test_reorder_level_sqlite_integer_limit (test_database_corrections.DatabaseCorrections.test_reorder_level_sqlite_integer_limit) ... ok
 test_seed_does_not_reset_stock_or_status (test_database_corrections.DatabaseCorrections.test_seed_does_not_reset_stock_or_status) ... ok
 test_seed_skips_nonempty_database (test_database_corrections.DatabaseCorrections.test_seed_skips_nonempty_database) ... ok
 test_status_guard (test_database_corrections.DatabaseCorrections.test_status_guard) ... ok
@@ -261,6 +202,6 @@ test_restart_preserves_report (test_system_integration.SystemIntegrationTests.te
 test_zero_quantity_report (test_system_integration.SystemIntegrationTests.test_zero_quantity_report) ... ok
 
 ----------------------------------------------------------------------
-Ran 201 tests in 6.211s
+Ran 202 tests in 7.507s
 
 OK
