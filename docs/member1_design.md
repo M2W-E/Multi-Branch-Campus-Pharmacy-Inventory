@@ -3,6 +3,93 @@
 Project: **Multi-Branch Campus Pharmacy Inventory, Dispensing and Reporting
 System**, CSC2105 Object-Oriented Programming examination project.
 
+## Integrated design review
+
+This section describes the integrated checkout at `b38acd8`. Sections 1–18
+retain Member 1's original domain design, branch findings and test evidence.
+Sections 9–12 discuss earlier snapshots. In the integrated application, the
+repository validates prices at the SQLite boundary, the dispensing service owns
+the transaction, and Tkinter maps forms to the current domain constructors.
+See the [current persistence evidence](database_design.md#current-implementation-evidence)
+and [system class diagram](uml_diagram.md#integrated-system-class-diagram).
+
+**Proposed problem statement.** A campus pharmacy with several branches needs
+to record stock by branch, track prescriptions and identify medicines for
+replenishment. A dispensing action must use stock at the prescription's branch,
+check authorization for controlled medicines, and save the complete outcome as
+one operation. The application uses fictional demonstration records and a
+simulated prescriber allow-list.
+
+### Requirements-to-design crosswalk
+
+| ID | Requirement | Design and implementation | Evidence or acceptance check |
+|---|---|---|---|
+| F1 | Register and list medicines with unique codes, positive prices and non-negative reorder levels. | `Medicine` hierarchy, `Pharmacy.add_medicine()`, `MedicineRepository.add_medicine()`, `Medicines` table. | `test_duplicate_medicine_code_rejected`, `test_bad_price_all_writes`, `test_invalid_reorder_level_rejected`. |
+| F2 | Register branches and receive and view stock independently at each branch. | `StockView`, `InventoryService.receive_stock()` and `list_stock()`, unique `Stock` medicine/branch pair. | `test_receipt_and_branch_isolation`, `test_duplicate_medicine_branch_stock_rejected`. |
+| F3 | Save a pending prescription with at least one positive-quantity line and dispense or cancel it once. | `Prescription` and `PrescriptionLine`, `PrescriptionView`, `DispensingService`. | `test_empty_line_collections_are_rejected`, `test_complete_pharmacy_workflow`, `test_repeated_dispensing`, `test_cancel_pending`. |
+| F4 | Dispense controlled medicines only for an exact code from the allow-list. | Overridden `can_dispense()` methods and `AuthorisedPrescriberRepository`. | `test_authorized_controlled`, `test_unauthorized_controlled`, `test_missing_authorization`. |
+| F5 | Display a current low-stock report for all branches or one branch. | `ReportsView.refresh()`, `Pharmacy.low_stock()`, `ReportService.low_stock()` using `quantity <= reorder_level`. | `test_low_stock_updates_after_dispensing`, `test_branch_reporting_isolation`, `test_exact_reorder_threshold`. |
+| N1 | Maintain data integrity during failed or competing writes. | Foreign keys and checks in `schema.sql`, transactional dispensing with one connection and guarded stock/status updates. | `test_foreign_keys_enabled_for_each_connection`, `test_rollback_after_first_deduction`, `test_competing_requests`. |
+| N2 | Retain committed data across sessions. | File-backed SQLite, configured connections and repository reconstruction. | `test_persistence_after_close_and_reopen`, `test_persistence_and_facade`. |
+| N3 | Keep setup reproducible using the Python standard library and optional fictional data. | `init_db.py`, `app.py`, and the [README](../README.md). | `test_seed_includes_required_demo_codes`, `test_seed_skips_nonempty_database`. |
+| N4 | Give the operator visible feedback and a way to inspect resulting stock and status. | Four Tkinter tabs below and the shared `gui/common.py` error handler. | Callback evidence from `test_gui_refresh_on_success_and_failure`. Interactive acceptance is pending. |
+
+The GUI exposes low stock. `ReportService` also provides valuation, a zero-only
+list, branch summaries and CSV export through its Python API.
+
+### System invariants
+
+- A persisted medicine has one exact code and a positive finite price. Its
+  reorder level is a non-negative integer.
+- Each stored balance belongs to one valid medicine and branch pair. A balance
+  is a non-negative integer, and each receipt or prescription line is positive.
+- An application prescription has at least one line, begins pending, and leaves
+  pending at most once. Controlled lines require an authorized prescriber at
+  dispensing time. A failed dispensing attempt preserves stock and status.
+- A low-stock row represents a persisted branch balance at or below its
+  medicine's reorder level, including a stored zero balance.
+
+### Operator workflow and screens
+
+```mermaid
+flowchart TD
+    Begin([Operator opens application]) --> Setup[Register medicine and branch]
+    Setup --> Receive[Receive branch stock]
+    Receive --> Draft[Save a pending prescription]
+    Draft --> Choose{Operator action}
+    Choose -->|Cancel| CancelCheck{Pending and status write succeeds?}
+    CancelCheck -->|Yes| Cancel[Commit cancelled status]
+    CancelCheck -->|No| Rollback
+    Choose -->|Dispense| Check[Reload pending prescription and check each line]
+    Check --> Valid{All checks and writes succeed?}
+    Valid -->|Yes| Commit[Commit deductions and dispensed status together]
+    Valid -->|No| Rollback[Roll back writes and show error]
+    Cancel --> View[Review stock and low-stock report]
+    Commit --> View
+    Rollback --> View
+```
+
+| Tkinter tab | Class | Main actions |
+|---|---|---|
+| Medicines | `MedicineView` | Register ordinary or controlled medicine and view the catalogue. |
+| Branches & Stock | `StockView` | Register a branch, receive stock and view balances. |
+| Prescriptions | `PrescriptionView` | Build and save lines, select a prescription, dispense or cancel. |
+| Low Stock Reports | `ReportsView` | Select all branches or one branch and refresh low-stock rows. |
+
+### Student completion and verification
+
+- Confirm the problem statement and actors from the examination brief. Add the
+  team's own rationale for its design and any required measurable usability or
+  performance targets. Supply an observed result for each target you include.
+- Review the Mermaid previews and check the examiner's required class-diagram
+  scope. Use the [domain and system diagrams](uml_diagram.md) together with the
+  [SQLite ER diagram](database_design.md#entity-relationship-diagram).
+- Run the applicable GUI walkthrough and capture your own screenshots. Keep
+  the [manual acceptance cases](../MEMBER6_TEST_PLAN.md) pending until executed.
+- Codex drafted this integrated review, crosswalk, workflow and diagram updates
+  from the current source. Confirm the wording and disclose assistance using
+  the examination's required format. Section 18 records the earlier assistance.
+
 ## 1. Scope and ownership
 
 Member 1 supplies medicine and prescription domain models, their unit tests,

@@ -1,8 +1,9 @@
 # Member 1 implemented domain UML
 
-This diagram describes `medicine.py` and `prescription.py`, not proposed
-database, GUI, inventory, or dispensing-service classes. The public API and
-integration examples are detailed in [member1_design.md](member1_design.md).
+The domain diagram covers `medicine.py` and `prescription.py`. The system
+diagram below shows how the implemented application, services, repositories
+and views use those models. See [design requirements](member1_design.md#integrated-design-review)
+and the [SQLite entity diagram](database_design.md#entity-relationship-diagram).
 
 ```mermaid
 classDiagram
@@ -54,7 +55,7 @@ classDiagram
     }
 
     class PrescriptionLine {
-        <<immutable value>>
+        <<immutable>>
         +str medicine_code
         +int quantity
         +__init__(medicine_code, quantity)
@@ -71,7 +72,7 @@ classDiagram
     Medicine <|-- OrdinaryMedicine
     Medicine <|-- ControlledMedicine
     Prescription "1" *-- "1..*" PrescriptionLine : composes line values
-    Prescription "1" --> "1" PrescriptionStatus : has status
+    Prescription ..> PrescriptionStatus : status type
     Prescription ..> PrescriptionLine : validates and consolidates
 ```
 
@@ -114,3 +115,136 @@ classDiagram
 All valid statuses may be supplied to the constructor when reconstructing a
 persisted record. That construction path is not a dispensing operation and
 does not replace transaction-level lifecycle checks.
+
+## Integrated system class diagram
+
+This overview shows each application class with the state and operations most
+relevant to the requirements. The detailed domain diagram above supplies the
+domain signatures. Tk and Frame are Tkinter framework base classes.
+
+```mermaid
+classDiagram
+    direction TB
+    class App {
+        +Pharmacy pharmacy
+        +list views
+        +refresh_all()
+    }
+    class MedicineView {
+        +save()
+        +refresh()
+    }
+    class StockView {
+        +add_branch()
+        +receive()
+        +refresh()
+    }
+    class PrescriptionView {
+        +list lines
+        +add_line()
+        +save()
+        +dispense()
+        +cancel()
+        +refresh()
+    }
+    class ReportsView {
+        +refresh()
+    }
+    class Pharmacy {
+        +database_path
+        +add_medicine(medicine)
+        +add_branch(branch_id, branch_name)
+        +receive_stock(branch_id, medicine_code, quantity)
+        +create_prescription(prescription)
+        +dispense_prescription(prescription_id)
+        +cancel_prescription(prescription_id)
+        +low_stock(branch_id)
+    }
+    class InventoryService {
+        +database_path
+        +receive_stock(branch_id, medicine_code, quantity)
+        +get_quantity(branch_id, medicine_code)
+        +list_stock(branch_id)
+        +deduct_stock(branch_id, medicine_code, quantity, conn)
+    }
+    class DispensingService {
+        +database_path
+        +create_prescription(prescription)
+        +get_prescription(prescription_id)
+        +dispense_prescription(prescription_id)
+        +cancel_prescription(prescription_id)
+    }
+    class ReportService {
+        +tuple records
+        +inventory(branch)
+        +low_stock(branch)
+        +out_of_stock(branch)
+        +valuation(branch)
+        +branch_summary()
+        +export_csv(path, branch)
+    }
+    class StockRecord {
+        +str branch
+        +str medicine
+        +int quantity
+        +int reorder_level
+        +Decimal unit_price
+    }
+    class _Repository {
+        +database_path
+        #_execute(sql, args, conn)
+        #_one(sql, args, conn)
+        #_all(sql, args, conn)
+    }
+    class MedicineRepository {
+        +add_medicine()
+        +get_medicine_by_code()
+    }
+    class BranchRepository {
+        +add_branch()
+        +get_branch_by_id()
+    }
+    class StockRepository {
+        +get_stock_record()
+        +get_stock_for_branch()
+    }
+    class PrescriptionRepository {
+        +save_prescription()
+        +get_prescription_with_lines()
+        +update_prescription_status()
+    }
+    class AuthorisedPrescriberRepository {
+        +is_authorised()
+        +get_all_prescribers()
+    }
+
+    Tk <|-- App
+    Frame <|-- MedicineView
+    Frame <|-- StockView
+    Frame <|-- PrescriptionView
+    Frame <|-- ReportsView
+    App --> MedicineView
+    App --> StockView
+    App --> PrescriptionView
+    App --> ReportsView
+    App --> Pharmacy : shares facade with views
+    Pharmacy --> InventoryService
+    Pharmacy --> DispensingService
+    Pharmacy --> MedicineRepository
+    Pharmacy --> BranchRepository
+    Pharmacy ..> ReportService : builds snapshot
+    ReportService "0..*" --> "0..*" StockRecord : reads
+    DispensingService --> InventoryService
+    DispensingService --> PrescriptionRepository
+    DispensingService --> AuthorisedPrescriberRepository
+    DispensingService ..> Medicine : calls can_dispense
+    DispensingService ..> Prescription : reconstructs and changes status
+    InventoryService --> MedicineRepository
+    InventoryService --> BranchRepository
+    InventoryService --> StockRepository
+    _Repository <|-- MedicineRepository
+    _Repository <|-- BranchRepository
+    _Repository <|-- StockRepository
+    _Repository <|-- PrescriptionRepository
+    _Repository <|-- AuthorisedPrescriberRepository
+```
