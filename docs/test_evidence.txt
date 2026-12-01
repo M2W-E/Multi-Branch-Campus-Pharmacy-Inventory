@@ -1,0 +1,266 @@
+Milestone 3 automated verification
+Branch final-system-testing, HEAD 2fd1907, with working-tree changes
+Python 3.13.15, SQLite 3.50.4
+
+Earlier observed runs (unittest durations)
+Clean-checkout baseline: 192 tests in 6.828s, OK, exit 0.
+Documentation follow-up: 192 tests in 5.754s, OK, exit 0.
+After student integration tests, before valuation fix: 200 tests in 12.615s, OK, exit 0.
+Valuation regression alone before fix: 1 test in 0.005s, 1 failure, exit 1.
+The regression reproduced the rounded value 9.223372035932438603314522419E+28.
+
+Reporting tests after valuation fix
+Started 2026-12-01T17:48:28+03:00
+Command python -B -m unittest discover -s tests -p test_member6_reports.py -v
+Exit code 0
+
+test_branch (test_member6_reports.ReportTests.test_branch) ... ok
+test_branch_value (test_member6_reports.ReportTests.test_branch_value) ... ok
+test_csv (test_member6_reports.ReportTests.test_csv) ... ok
+test_empty (test_member6_reports.ReportTests.test_empty) ... ok
+test_empty_stock (test_member6_reports.ReportTests.test_empty_stock) ... ok
+test_invalid (test_member6_reports.ReportTests.test_invalid) ... ok
+test_inventory (test_member6_reports.ReportTests.test_inventory) ... ok
+test_low (test_member6_reports.ReportTests.test_low) ... ok
+test_price (test_member6_reports.ReportTests.test_price) ... ok
+test_summary (test_member6_reports.ReportTests.test_summary) ... ok
+test_threshold (test_member6_reports.ReportTests.test_threshold) ... ok
+test_unknown (test_member6_reports.ReportTests.test_unknown) ... ok
+test_valuation_preserves_all_digits_and_caller_context (test_member6_reports.ReportTests.test_valuation_preserves_all_digits_and_caller_context) ... ok
+test_value (test_member6_reports.ReportTests.test_value) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.010s
+
+OK
+
+Student-authored integration tests
+Started 2026-12-01T17:48:29+03:00
+Command python -B -m unittest discover -s tests -p test_system_integration.py -v
+Exit code 0
+
+test_branch_reporting_isolation (test_system_integration.SystemIntegrationTests.test_branch_reporting_isolation) ... ok
+test_complete_pharmacy_workflow (test_system_integration.SystemIntegrationTests.test_complete_pharmacy_workflow) ... ok
+test_exact_reorder_threshold (test_system_integration.SystemIntegrationTests.test_exact_reorder_threshold) ... ok
+test_failed_dispense_preserves_report (test_system_integration.SystemIntegrationTests.test_failed_dispense_preserves_report) ... ok
+test_low_stock_updates_after_dispensing (test_system_integration.SystemIntegrationTests.test_low_stock_updates_after_dispensing) ... ok
+test_report_after_replenishment (test_system_integration.SystemIntegrationTests.test_report_after_replenishment) ... ok
+test_restart_preserves_report (test_system_integration.SystemIntegrationTests.test_restart_preserves_report) ... ok
+test_zero_quantity_report (test_system_integration.SystemIntegrationTests.test_zero_quantity_report) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.526s
+
+OK
+
+Complete regression suite
+Started 2026-12-01T17:48:29+03:00
+Command python -B -m unittest discover -s tests -v
+Exit code 0
+
+test_bad_price_all_writes (test_database_corrections.DatabaseCorrections.test_bad_price_all_writes) ... ok
+test_blank_identifiers (test_database_corrections.DatabaseCorrections.test_blank_identifiers) ... ok
+test_caller_rollback (test_database_corrections.DatabaseCorrections.test_caller_rollback) ... ok
+test_cancel_guard (test_database_corrections.DatabaseCorrections.test_cancel_guard) ... ok
+test_decimal_add (test_database_corrections.DatabaseCorrections.test_decimal_add) ... ok
+test_decimal_save (test_database_corrections.DatabaseCorrections.test_decimal_save) ... ok
+test_decimal_update (test_database_corrections.DatabaseCorrections.test_decimal_update) ... ok
+test_direct_infinite_price (test_database_corrections.DatabaseCorrections.test_direct_infinite_price) ... ok
+test_direct_status_guard (test_database_corrections.DatabaseCorrections.test_direct_status_guard) ... ok
+test_duplicate_prescription_cannot_replace_lines (test_database_corrections.DatabaseCorrections.test_duplicate_prescription_cannot_replace_lines) ... ok
+test_header_cannot_replace_existing (test_database_corrections.DatabaseCorrections.test_header_cannot_replace_existing) ... ok
+test_invalid_line_rolls_back_header (test_database_corrections.DatabaseCorrections.test_invalid_line_rolls_back_header) ... ok
+test_reinitialize_preserves_data (test_database_corrections.DatabaseCorrections.test_reinitialize_preserves_data) ... ok
+test_seed_does_not_reset_stock_or_status (test_database_corrections.DatabaseCorrections.test_seed_does_not_reset_stock_or_status) ... ok
+test_seed_skips_nonempty_database (test_database_corrections.DatabaseCorrections.test_seed_skips_nonempty_database) ... ok
+test_status_guard (test_database_corrections.DatabaseCorrections.test_status_guard) ... ok
+test_terminal_cannot_add_line (test_database_corrections.DatabaseCorrections.test_terminal_cannot_add_line) ... ok
+test_upgrade_old_table_protects_existing_data (test_database_corrections.DatabaseCorrections.test_upgrade_old_table_protects_existing_data) ... ok
+test_upgrade_rejects_invalid_existing_data_without_deleting (test_database_corrections.DatabaseCorrections.test_upgrade_rejects_invalid_existing_data_without_deleting) ... ok
+test_authorized_controlled (test_dispensing.DispensingTests.test_authorized_controlled) ... ok
+test_branch_isolation (test_dispensing.DispensingTests.test_branch_isolation) ... ok
+test_cancel_after_dispensing (test_dispensing.DispensingTests.test_cancel_after_dispensing) ... ok
+test_cancel_pending (test_dispensing.DispensingTests.test_cancel_pending) ... ok
+test_cancelled_dispensing (test_dispensing.DispensingTests.test_cancelled_dispensing) ... ok
+test_competing_requests (test_dispensing.DispensingTests.test_competing_requests) ... ok
+test_duplicates (test_dispensing.DispensingTests.test_duplicates) ... ok
+test_gui_refresh_on_success_and_failure (test_dispensing.DispensingTests.test_gui_refresh_on_success_and_failure) ... ok
+test_insufficient_stock (test_dispensing.DispensingTests.test_insufficient_stock) ... ok
+test_invalid_identifiers (test_dispensing.DispensingTests.test_invalid_identifiers) ... ok
+test_missing_authorization (test_dispensing.DispensingTests.test_missing_authorization) ... ok
+test_multiline (test_dispensing.DispensingTests.test_multiline) ... ok
+test_only_pending_creation_and_duplicate_id (test_dispensing.DispensingTests.test_only_pending_creation_and_duplicate_id) ... ok
+test_ordinary (test_dispensing.DispensingTests.test_ordinary) ... ok
+test_persistence_and_facade (test_dispensing.DispensingTests.test_persistence_and_facade) ... ok
+test_quantity_limits (test_dispensing.DispensingTests.test_quantity_limits) ... ok
+test_repeated_dispensing (test_dispensing.DispensingTests.test_repeated_dispensing) ... ok
+test_rollback_after_first_deduction (test_dispensing.DispensingTests.test_rollback_after_first_deduction) ... ok
+test_rollback_on_status_write_failure (test_dispensing.DispensingTests.test_rollback_on_status_write_failure) ... ok
+test_unauthorized_controlled (test_dispensing.DispensingTests.test_unauthorized_controlled) ... ok
+test_duplicate_rows_are_consolidated_on_reconstruction (test_integration_contracts.DatabaseContractTests.test_duplicate_rows_are_consolidated_on_reconstruction) ... ok
+test_known_gap_domain_integers_can_exceed_sqlite_range (test_integration_contracts.DatabaseContractTests.test_known_gap_domain_integers_can_exceed_sqlite_range) ... ok
+test_known_gap_huge_finite_decimal_becomes_infinite_in_storage (test_integration_contracts.DatabaseContractTests.test_known_gap_huge_finite_decimal_becomes_infinite_in_storage) ... ok
+test_known_gap_numeric_storage_loses_decimal_precision (test_integration_contracts.DatabaseContractTests.test_known_gap_numeric_storage_loses_decimal_precision) ... ok
+test_known_gap_repository_does_not_guard_terminal_transitions (test_integration_contracts.DatabaseContractTests.test_known_gap_repository_does_not_guard_terminal_transitions) ... ok
+test_known_gap_repository_rejects_unadapted_decimal (test_integration_contracts.DatabaseContractTests.test_known_gap_repository_rejects_unadapted_decimal) ... ok
+test_known_gap_tiny_positive_decimal_underflows_at_database (test_integration_contracts.DatabaseContractTests.test_known_gap_tiny_positive_decimal_underflows_at_database) ... ok
+test_medicine_field_and_type_round_trip_with_boundary_conversion (test_integration_contracts.DatabaseContractTests.test_medicine_field_and_type_round_trip_with_boundary_conversion) ... ok
+test_prescription_round_trip_statuses_and_optional_prescribers (test_integration_contracts.DatabaseContractTests.test_prescription_round_trip_statuses_and_optional_prescribers) ... ok
+test_repository_allow_list_matches_domain_exactly (test_integration_contracts.DatabaseContractTests.test_repository_allow_list_matches_domain_exactly) ... ok
+test_repository_respects_caller_rollback (test_integration_contracts.DatabaseContractTests.test_repository_respects_caller_rollback) ... ok
+test_current_pharmacy_facade_imports (test_integration_contracts.GuiContractTests.test_current_pharmacy_facade_imports) ... ok
+test_explicit_form_mapping_constructs_valid_domain_objects (test_integration_contracts.GuiContractTests.test_explicit_form_mapping_constructs_valid_domain_objects) ... ok
+test_known_gap_gui_casts_text_prescription_ids_to_int (test_integration_contracts.GuiContractTests.test_known_gap_gui_casts_text_prescription_ids_to_int) ... ok
+test_known_gap_gui_constructs_abstract_ordinary_medicine (test_integration_contracts.GuiContractTests.test_known_gap_gui_constructs_abstract_ordinary_medicine) ... ok
+test_known_gap_gui_imports_absent_pharmacy_facade (test_integration_contracts.GuiContractTests.test_known_gap_gui_imports_absent_pharmacy_facade) ... ok
+test_known_gap_gui_passes_string_line_quantity (test_integration_contracts.GuiContractTests.test_known_gap_gui_passes_string_line_quantity) ... ok
+test_known_gap_gui_passes_string_reorder_level (test_integration_contracts.GuiContractTests.test_known_gap_gui_passes_string_reorder_level) ... ok
+test_known_gap_gui_reads_legacy_medicine_aliases (test_integration_contracts.GuiContractTests.test_known_gap_gui_reads_legacy_medicine_aliases) ... ok
+test_known_gap_gui_uses_legacy_prescription_constructor (test_integration_contracts.GuiContractTests.test_known_gap_gui_uses_legacy_prescription_constructor) ... ok
+test_deduction_and_rollback (test_inventory.InventoryTests.test_deduction_and_rollback) ... ok
+test_deduction_commit_and_persistence (test_inventory.InventoryTests.test_deduction_commit_and_persistence) ... ok
+test_deduction_requires_active_transaction_and_valid_quantity (test_inventory.InventoryTests.test_deduction_requires_active_transaction_and_valid_quantity) ... ok
+test_invalid_receipts (test_inventory.InventoryTests.test_invalid_receipts) ... ok
+test_list_stock_and_invalid_queries (test_inventory.InventoryTests.test_list_stock_and_invalid_queries) ... ok
+test_receipt_and_branch_isolation (test_inventory.InventoryTests.test_receipt_and_branch_isolation) ... ok
+test_allow_list_revocation_is_observed_on_next_call (test_medicine.MedicineAuthorizationTests.test_allow_list_revocation_is_observed_on_next_call) ... ok
+test_authorization_does_not_modify_supplied_allow_list (test_medicine.MedicineAuthorizationTests.test_authorization_does_not_modify_supplied_allow_list) ... ok
+test_both_concrete_classes_inherit_from_medicine (test_medicine.MedicineAuthorizationTests.test_both_concrete_classes_inherit_from_medicine) ... ok
+test_controlled_authorization_is_exact_and_case_sensitive (test_medicine.MedicineAuthorizationTests.test_controlled_authorization_is_exact_and_case_sensitive) ... ok
+test_controlled_medicine_accepts_authorized_code (test_medicine.MedicineAuthorizationTests.test_controlled_medicine_accepts_authorized_code) ... ok
+test_controlled_medicine_rejects_missing_or_empty_allow_list (test_medicine.MedicineAuthorizationTests.test_controlled_medicine_rejects_missing_or_empty_allow_list) ... ok
+test_controlled_medicine_rejects_missing_or_invalid_code (test_medicine.MedicineAuthorizationTests.test_controlled_medicine_rejects_missing_or_invalid_code) ... ok
+test_controlled_medicine_rejects_unknown_code (test_medicine.MedicineAuthorizationTests.test_controlled_medicine_rejects_unknown_code) ... ok
+test_controlled_medicine_supports_standard_code_collections (test_medicine.MedicineAuthorizationTests.test_controlled_medicine_supports_standard_code_collections) ... ok
+test_malformed_allow_list_entries_are_rejected (test_medicine.MedicineAuthorizationTests.test_malformed_allow_list_entries_are_rejected) ... ok
+test_non_collection_allow_lists_are_rejected (test_medicine.MedicineAuthorizationTests.test_non_collection_allow_lists_are_rejected) ... ok
+test_ordinary_medicine_ignores_malformed_authorization_inputs (test_medicine.MedicineAuthorizationTests.test_ordinary_medicine_ignores_malformed_authorization_inputs) ... ok
+test_ordinary_medicine_requires_no_authorization (test_medicine.MedicineAuthorizationTests.test_ordinary_medicine_requires_no_authorization) ... ok
+test_parent_is_abstract (test_medicine.MedicineAuthorizationTests.test_parent_is_abstract) ... ok
+test_polymorphic_calls_use_each_medicine_policy (test_medicine.MedicineAuthorizationTests.test_polymorphic_calls_use_each_medicine_policy) ... ok
+test_single_string_cannot_authorize_by_substring (test_medicine.MedicineAuthorizationTests.test_single_string_cannot_authorize_by_substring) ... ok
+test_blank_codes_and_names_are_rejected (test_medicine.MedicineValidationTests.test_blank_codes_and_names_are_rejected) ... ok
+test_float_conversion_avoids_binary_expansion (test_medicine.MedicineValidationTests.test_float_conversion_avoids_binary_expansion) ... ok
+test_invalid_updates_preserve_previous_values (test_medicine.MedicineValidationTests.test_invalid_updates_preserve_previous_values) ... ok
+test_malformed_price_rejected_with_decimal_trap_disabled (test_medicine.MedicineValidationTests.test_malformed_price_rejected_with_decimal_trap_disabled) ... ok
+test_medicine_instances_have_independent_values (test_medicine.MedicineValidationTests.test_medicine_instances_have_independent_values) ... ok
+test_medicine_type_cannot_be_changed (test_medicine.MedicineValidationTests.test_medicine_type_cannot_be_changed) ... ok
+test_negative_reorder_level_is_rejected (test_medicine.MedicineValidationTests.test_negative_reorder_level_is_rejected) ... ok
+test_non_blank_text_is_preserved_exactly (test_medicine.MedicineValidationTests.test_non_blank_text_is_preserved_exactly) ... ok
+test_non_finite_prices_are_rejected (test_medicine.MedicineValidationTests.test_non_finite_prices_are_rejected) ... ok
+test_non_integer_reorder_levels_are_rejected (test_medicine.MedicineValidationTests.test_non_integer_reorder_levels_are_rejected) ... ok
+test_non_numeric_price_strings_are_rejected (test_medicine.MedicineValidationTests.test_non_numeric_price_strings_are_rejected) ... ok
+test_non_string_codes_and_names_are_rejected (test_medicine.MedicineValidationTests.test_non_string_codes_and_names_are_rejected) ... ok
+test_positive_price_boundaries_preserve_precision (test_medicine.MedicineValidationTests.test_positive_price_boundaries_preserve_precision) ... ok
+test_price_input_is_not_rounded_by_decimal_context (test_medicine.MedicineValidationTests.test_price_input_is_not_rounded_by_decimal_context) ... ok
+test_reorder_level_accepts_zero_and_positive_integers (test_medicine.MedicineValidationTests.test_reorder_level_accepts_zero_and_positive_integers) ... ok
+test_supported_price_inputs_become_decimal (test_medicine.MedicineValidationTests.test_supported_price_inputs_become_decimal) ... ok
+test_unsupported_price_types_are_rejected (test_medicine.MedicineValidationTests.test_unsupported_price_types_are_rejected) ... ok
+test_valid_attribute_updates (test_medicine.MedicineValidationTests.test_valid_attribute_updates) ... ok
+test_valid_controlled_medicine (test_medicine.MedicineValidationTests.test_valid_controlled_medicine) ... ok
+test_valid_ordinary_medicine (test_medicine.MedicineValidationTests.test_valid_ordinary_medicine) ... ok
+test_zero_and_negative_prices_are_rejected (test_medicine.MedicineValidationTests.test_zero_and_negative_prices_are_rejected) ... ok
+test_prescriber_persistence_and_lookup (test_member2_persistence.AuthorisedPrescriberTests.test_prescriber_persistence_and_lookup) ... ok
+test_register_and_retrieve_branch (test_member2_persistence.BranchRepositoryTests.test_register_and_retrieve_branch) ... ok
+test_retrieve_all_branches (test_member2_persistence.BranchRepositoryTests.test_retrieve_all_branches) ... ok
+test_foreign_keys_enabled_for_each_connection (test_member2_persistence.DatabaseInitializationTests.test_foreign_keys_enabled_for_each_connection) ... ok
+test_initialize_database_creates_required_tables (test_member2_persistence.DatabaseInitializationTests.test_initialize_database_creates_required_tables) ... ok
+test_initialize_database_is_idempotent_and_preserves_data (test_member2_persistence.DatabaseInitializationTests.test_initialize_database_is_idempotent_and_preserves_data) ... ok
+test_duplicate_medicine_code_rejected (test_member2_persistence.MedicineRepositoryTests.test_duplicate_medicine_code_rejected) ... ok
+test_invalid_reorder_level_rejected (test_member2_persistence.MedicineRepositoryTests.test_invalid_reorder_level_rejected) ... ok
+test_invalid_unit_price_rejected_at_database_boundary (test_member2_persistence.MedicineRepositoryTests.test_invalid_unit_price_rejected_at_database_boundary) ... ok
+test_retrieve_all_medicines (test_member2_persistence.MedicineRepositoryTests.test_retrieve_all_medicines) ... ok
+test_save_and_retrieve_medicine (test_member2_persistence.MedicineRepositoryTests.test_save_and_retrieve_medicine) ... ok
+test_update_and_delete_medicine (test_member2_persistence.MedicineRepositoryTests.test_update_and_delete_medicine) ... ok
+test_branch_isolation_after_reopen (test_member2_persistence.PersistenceAndIsolationTests.test_branch_isolation_after_reopen) ... ok
+test_persistence_after_close_and_reopen (test_member2_persistence.PersistenceAndIsolationTests.test_persistence_after_close_and_reopen) ... ok
+test_invalid_prescription_line_quantity_rejected (test_member2_persistence.PrescriptionRepositoryTests.test_invalid_prescription_line_quantity_rejected) ... ok
+test_invalid_prescription_status_rejected (test_member2_persistence.PrescriptionRepositoryTests.test_invalid_prescription_status_rejected) ... ok
+test_prescription_header_and_lines_persistence (test_member2_persistence.PrescriptionRepositoryTests.test_prescription_header_and_lines_persistence) ... ok
+test_save_prescription_is_atomic_when_it_owns_connection (test_member2_persistence.PrescriptionRepositoryTests.test_save_prescription_is_atomic_when_it_owns_connection) ... ok
+test_seed_includes_required_demo_codes (test_member2_persistence.SeedTests.test_seed_includes_required_demo_codes) ... ok
+test_seed_is_idempotent_and_does_not_multiply_stock (test_member2_persistence.SeedTests.test_seed_is_idempotent_and_does_not_multiply_stock) ... ok
+test_branch_specific_stock_records (test_member2_persistence.StockRepositoryTests.test_branch_specific_stock_records) ... ok
+test_duplicate_medicine_branch_stock_rejected (test_member2_persistence.StockRepositoryTests.test_duplicate_medicine_branch_stock_rejected) ... ok
+test_get_stock_for_branch (test_member2_persistence.StockRepositoryTests.test_get_stock_for_branch) ... ok
+test_invalid_foreign_key_rejected (test_member2_persistence.StockRepositoryTests.test_invalid_foreign_key_rejected) ... ok
+test_negative_stock_rejected (test_member2_persistence.StockRepositoryTests.test_negative_stock_rejected) ... ok
+test_branch (test_member6_reports.ReportTests.test_branch) ... ok
+test_branch_value (test_member6_reports.ReportTests.test_branch_value) ... ok
+test_csv (test_member6_reports.ReportTests.test_csv) ... ok
+test_empty (test_member6_reports.ReportTests.test_empty) ... ok
+test_empty_stock (test_member6_reports.ReportTests.test_empty_stock) ... ok
+test_invalid (test_member6_reports.ReportTests.test_invalid) ... ok
+test_inventory (test_member6_reports.ReportTests.test_inventory) ... ok
+test_low (test_member6_reports.ReportTests.test_low) ... ok
+test_price (test_member6_reports.ReportTests.test_price) ... ok
+test_summary (test_member6_reports.ReportTests.test_summary) ... ok
+test_threshold (test_member6_reports.ReportTests.test_threshold) ... ok
+test_unknown (test_member6_reports.ReportTests.test_unknown) ... ok
+test_valuation_preserves_all_digits_and_caller_context (test_member6_reports.ReportTests.test_valuation_preserves_all_digits_and_caller_context) ... ok
+test_value (test_member6_reports.ReportTests.test_value) ... ok
+test_all_persisted_statuses_can_be_reconstructed (test_prescription.PrescriptionConstructionTests.test_all_persisted_statuses_can_be_reconstructed) ... ok
+test_ambiguous_legacy_positional_constructor_is_rejected (test_prescription.PrescriptionConstructionTests.test_ambiguous_legacy_positional_constructor_is_rejected) ... ok
+test_blank_optional_prescriber_becomes_none (test_prescription.PrescriptionConstructionTests.test_blank_optional_prescriber_becomes_none) ... ok
+test_blank_required_identifiers_are_rejected (test_prescription.PrescriptionConstructionTests.test_blank_required_identifiers_are_rejected) ... ok
+test_direct_status_assignment_is_rejected (test_prescription.PrescriptionConstructionTests.test_direct_status_assignment_is_rejected) ... ok
+test_distinct_case_and_whitespace_codes_are_not_combined (test_prescription.PrescriptionConstructionTests.test_distinct_case_and_whitespace_codes_are_not_combined) ... ok
+test_duplicate_consolidation_keeps_first_seen_order (test_prescription.PrescriptionConstructionTests.test_duplicate_consolidation_keeps_first_seen_order) ... ok
+test_duplicate_medicine_codes_are_summed (test_prescription.PrescriptionConstructionTests.test_duplicate_medicine_codes_are_summed) ... ok
+test_duplicate_sum_preserves_large_integer_total (test_prescription.PrescriptionConstructionTests.test_duplicate_sum_preserves_large_integer_total) ... ok
+test_empty_line_collections_are_rejected (test_prescription.PrescriptionConstructionTests.test_empty_line_collections_are_rejected) ... ok
+test_external_list_edits_do_not_change_prescription (test_prescription.PrescriptionConstructionTests.test_external_list_edits_do_not_change_prescription) ... ok
+test_invalid_line_items_are_rejected (test_prescription.PrescriptionConstructionTests.test_invalid_line_items_are_rejected) ... ok
+test_invalid_prescriber_types_are_rejected (test_prescription.PrescriptionConstructionTests.test_invalid_prescriber_types_are_rejected) ... ok
+test_invalid_status_strings_are_rejected (test_prescription.PrescriptionConstructionTests.test_invalid_status_strings_are_rejected) ... ok
+test_invalid_status_types_are_rejected (test_prescription.PrescriptionConstructionTests.test_invalid_status_types_are_rejected) ... ok
+test_mixed_valid_and_invalid_lines_are_rejected (test_prescription.PrescriptionConstructionTests.test_mixed_valid_and_invalid_lines_are_rejected) ... ok
+test_multiple_different_medicine_lines (test_prescription.PrescriptionConstructionTests.test_multiple_different_medicine_lines) ... ok
+test_non_blank_identifiers_are_preserved_exactly (test_prescription.PrescriptionConstructionTests.test_non_blank_identifiers_are_preserved_exactly) ... ok
+test_non_iterable_lines_are_rejected (test_prescription.PrescriptionConstructionTests.test_non_iterable_lines_are_rejected) ... ok
+test_non_string_required_identifiers_are_rejected (test_prescription.PrescriptionConstructionTests.test_non_string_required_identifiers_are_rejected) ... ok
+test_prescription_lines_tuple_cannot_be_edited (test_prescription.PrescriptionConstructionTests.test_prescription_lines_tuple_cannot_be_edited) ... ok
+test_public_properties_cannot_be_reassigned (test_prescription.PrescriptionConstructionTests.test_public_properties_cannot_be_reassigned) ... ok
+test_tuple_and_generator_line_inputs (test_prescription.PrescriptionConstructionTests.test_tuple_and_generator_line_inputs) ... ok
+test_valid_default_prescription (test_prescription.PrescriptionConstructionTests.test_valid_default_prescription) ... ok
+test_valid_optional_prescriber_code (test_prescription.PrescriptionConstructionTests.test_valid_optional_prescriber_code) ... ok
+test_cancelled_prescription_cannot_be_dispensed (test_prescription.PrescriptionLifecycleTests.test_cancelled_prescription_cannot_be_dispensed) ... ok
+test_dispensed_prescription_cannot_be_cancelled (test_prescription.PrescriptionLifecycleTests.test_dispensed_prescription_cannot_be_cancelled) ... ok
+test_dispensed_prescription_cannot_be_dispensed_twice (test_prescription.PrescriptionLifecycleTests.test_dispensed_prescription_cannot_be_dispensed_twice) ... ok
+test_pending_can_be_cancelled (test_prescription.PrescriptionLifecycleTests.test_pending_can_be_cancelled) ... ok
+test_pending_can_be_marked_dispensed (test_prescription.PrescriptionLifecycleTests.test_pending_can_be_marked_dispensed) ... ok
+test_prescriptions_have_independent_status (test_prescription.PrescriptionLifecycleTests.test_prescriptions_have_independent_status) ... ok
+test_reconstructed_terminal_statuses_reject_all_actions (test_prescription.PrescriptionLifecycleTests.test_reconstructed_terminal_statuses_reject_all_actions) ... ok
+test_repeated_cancellation_is_rejected (test_prescription.PrescriptionLifecycleTests.test_repeated_cancellation_is_rejected) ... ok
+test_transitions_preserve_identity_and_line_values (test_prescription.PrescriptionLifecycleTests.test_transitions_preserve_identity_and_line_values) ... ok
+test_blank_medicine_codes_are_rejected (test_prescription.PrescriptionLineTests.test_blank_medicine_codes_are_rejected) ... ok
+test_boolean_quantities_are_rejected (test_prescription.PrescriptionLineTests.test_boolean_quantities_are_rejected) ... ok
+test_equal_values_compare_equal_and_are_hashable (test_prescription.PrescriptionLineTests.test_equal_values_compare_equal_and_are_hashable) ... ok
+test_fields_cannot_be_deleted (test_prescription.PrescriptionLineTests.test_fields_cannot_be_deleted) ... ok
+test_identifier_is_not_silently_normalized (test_prescription.PrescriptionLineTests.test_identifier_is_not_silently_normalized) ... ok
+test_large_integer_quantity (test_prescription.PrescriptionLineTests.test_large_integer_quantity) ... ok
+test_medicine_code_is_immutable (test_prescription.PrescriptionLineTests.test_medicine_code_is_immutable) ... ok
+test_minimum_quantity (test_prescription.PrescriptionLineTests.test_minimum_quantity) ... ok
+test_non_string_medicine_codes_are_rejected (test_prescription.PrescriptionLineTests.test_non_string_medicine_codes_are_rejected) ... ok
+test_other_non_integer_quantities_are_rejected (test_prescription.PrescriptionLineTests.test_other_non_integer_quantities_are_rejected) ... ok
+test_quantity_is_immutable (test_prescription.PrescriptionLineTests.test_quantity_is_immutable) ... ok
+test_valid_line (test_prescription.PrescriptionLineTests.test_valid_line) ... ok
+test_zero_and_negative_quantities_are_rejected (test_prescription.PrescriptionLineTests.test_zero_and_negative_quantities_are_rejected) ... ok
+test_invalid_status_values_are_rejected (test_prescription.PrescriptionStatusTests.test_invalid_status_values_are_rejected) ... ok
+test_status_values_match_database (test_prescription.PrescriptionStatusTests.test_status_values_match_database) ... ok
+test_valid_strings_reconstruct_status (test_prescription.PrescriptionStatusTests.test_valid_strings_reconstruct_status) ... ok
+test_bad_prices (test_price_storage.PriceStorageTests.test_bad_prices) ... ok
+test_prices (test_price_storage.PriceStorageTests.test_prices) ... ok
+test_branch_reporting_isolation (test_system_integration.SystemIntegrationTests.test_branch_reporting_isolation) ... ok
+test_complete_pharmacy_workflow (test_system_integration.SystemIntegrationTests.test_complete_pharmacy_workflow) ... ok
+test_exact_reorder_threshold (test_system_integration.SystemIntegrationTests.test_exact_reorder_threshold) ... ok
+test_failed_dispense_preserves_report (test_system_integration.SystemIntegrationTests.test_failed_dispense_preserves_report) ... ok
+test_low_stock_updates_after_dispensing (test_system_integration.SystemIntegrationTests.test_low_stock_updates_after_dispensing) ... ok
+test_report_after_replenishment (test_system_integration.SystemIntegrationTests.test_report_after_replenishment) ... ok
+test_restart_preserves_report (test_system_integration.SystemIntegrationTests.test_restart_preserves_report) ... ok
+test_zero_quantity_report (test_system_integration.SystemIntegrationTests.test_zero_quantity_report) ... ok
+
+----------------------------------------------------------------------
+Ran 201 tests in 6.211s
+
+OK
