@@ -1,3 +1,10 @@
+Automated regression evidence
+Started 2026-12-01T18:38:10+03:00
+Branch milestones-1-2-completion, HEAD 8b145ba
+Python 3.13.15, SQLite 3.50.4
+Command python -B -m unittest discover -s tests -v
+Exit code 0
+
 test_bad_price_all_writes (test_database_corrections.DatabaseCorrections.test_bad_price_all_writes) ... ok
 test_blank_identifiers (test_database_corrections.DatabaseCorrections.test_blank_identifiers) ... ok
 test_caller_rollback (test_database_corrections.DatabaseCorrections.test_caller_rollback) ... ok
@@ -202,6 +209,6 @@ test_restart_preserves_report (test_system_integration.SystemIntegrationTests.te
 test_zero_quantity_report (test_system_integration.SystemIntegrationTests.test_zero_quantity_report) ... ok
 
 ----------------------------------------------------------------------
-Ran 202 tests in 7.507s
+Ran 202 tests in 7.771s
 
 OK
